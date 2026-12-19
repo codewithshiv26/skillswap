@@ -1,10 +1,23 @@
+const Block = require('../models/Block');
 const User = require('../models/User');
 const { normalizeSkillSlug } = require('../utils/skillSlug');
 const { toPublicUser } = require('../utils/serializers');
 
-function baseUserFilter(viewerId) {
+async function getBlockedUserIds(viewerId) {
+  const blocks = await Block.find({
+    $or: [{ blocker: viewerId }, { blocked: viewerId }],
+  })
+    .select('blocker blocked')
+    .lean();
+
+  return blocks.map((block) =>
+    String(block.blocker) === String(viewerId) ? block.blocked : block.blocker,
+  );
+}
+
+function baseUserFilter(viewerId, blockedIds = []) {
   return {
-    _id: { $ne: viewerId },
+    _id: { $nin: [viewerId, ...blockedIds] },
     isDeleted: false,
     isDisabled: false,
     isVerified: true,
@@ -12,9 +25,9 @@ function baseUserFilter(viewerId) {
   };
 }
 
-function buildMarketplaceFilter(req) {
+function buildMarketplaceFilter(req, blockedIds) {
   const { q, skill, branch, year, level, verifiedOnly } = req.query;
-  const filter = baseUserFilter(req.user._id);
+  const filter = baseUserFilter(req.user._id, blockedIds);
 
   if (q) {
     filter.$text = { $search: q };
@@ -57,7 +70,8 @@ function buildMarketplaceSort(sort) {
 
 async function listMarketplace(req, res) {
   const { page, limit, sort } = req.query;
-  const filter = buildMarketplaceFilter(req);
+  const blockedIds = await getBlockedUserIds(req.user._id);
+  const filter = buildMarketplaceFilter(req, blockedIds);
 
   const [total, users] = await Promise.all([
     User.countDocuments(filter),
@@ -133,7 +147,8 @@ function findMatches(viewer, candidates) {
 
 async function listMatches(req, res) {
   const { limit } = req.query;
-  const candidates = await User.find(baseUserFilter(req.user._id))
+  const blockedIds = await getBlockedUserIds(req.user._id);
+  const candidates = await User.find(baseUserFilter(req.user._id, blockedIds))
     .select(
       'name avatarUrl branch year bio skillsOffered skillsNeeded trustScore averageRating reviewCount completedSwaps createdAt',
     )

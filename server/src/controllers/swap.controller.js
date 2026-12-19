@@ -1,3 +1,4 @@
+const Block = require('../models/Block');
 const Swap = require('../models/Swap');
 const User = require('../models/User');
 const env = require('../config/env');
@@ -48,6 +49,16 @@ async function createSwap(req, res) {
   const recipient = await User.findById(recipientId);
   if (!recipient || recipient.isDeleted || recipient.isDisabled || !recipient.isVerified) {
     throw new ApiError(404, 'USER_NOT_FOUND', 'Recipient not found');
+  }
+
+  const blocked = await Block.exists({
+    $or: [
+      { blocker: req.user._id, blocked: recipient._id },
+      { blocker: recipient._id, blocked: req.user._id },
+    ],
+  });
+  if (blocked) {
+    throw new ApiError(403, 'USER_BLOCKED', 'You cannot send a swap request to this student');
   }
 
   const requestedSlug = normalizeSkillSlug(requestedSkill);
@@ -193,6 +204,17 @@ async function acceptSwap(req, res) {
   }
   if (swap.status !== 'pending') {
     throw new ApiError(409, 'INVALID_SWAP_STATE', 'Only pending requests can be accepted');
+  }
+
+  const requesterId = idString(swap.requester);
+  const blocked = await Block.exists({
+    $or: [
+      { blocker: req.user._id, blocked: requesterId },
+      { blocker: requesterId, blocked: req.user._id },
+    ],
+  });
+  if (blocked) {
+    throw new ApiError(403, 'USER_BLOCKED', 'You cannot accept a request from a blocked student');
   }
 
   swap.status = 'accepted';
