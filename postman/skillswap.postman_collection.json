@@ -1,0 +1,181 @@
+{
+  "info": {
+    "name": "SkillSwap API",
+    "description": "SkillSwap REST + Socket.io API smoke collection. Base path /api/v1.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "/api/v1/health"
+      }
+    },
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "/api/v1/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"student@abes.ac.in\", \"password\": \"Password@123\", \"name\": \"Demo Student\", \"branch\": \"CSE-DS\", \"year\": 3, \"bio\": \"Aspiring full-stack developer\"}"
+        }
+      }
+    },
+    {
+      "name": "Verify OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "/api/v1/auth/verify-otp",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"student@abes.ac.in\", \"otp\": \"123456\"}"
+        }
+      }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "/api/v1/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"student@abes.ac.in\", \"password\": \"Password@123\"}"
+        }
+      }
+    },
+    {
+      "name": "Refresh",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          }
+        ],
+        "url": "/api/v1/auth/refresh"
+      }
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          }
+        ],
+        "url": "/api/v1/auth/logout"
+      }
+    },
+    {
+      "name": "Get my profile",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "ss_access=<access-token>"
+          }
+        ],
+        "url": "/api/v1/users/me"
+      }
+    },
+    {
+      "name": "List skills",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "/api/v1/skills?q=react&limit=20"
+      }
+    },
+    {
+      "name": "Marketplace",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "/api/v1/marketplace?q=react&limit=20"
+      }
+    },
+    {
+      "name": "My swaps",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "/api/v1/swaps?role=sent&limit=20"
+      }
+    },
+    {
+      "name": "Create swap request",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "/api/v1/swaps",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"recipientId\": \"user-id\", \"requestedSkill\": \"react\", \"offeredSkill\": \"nodejs\", \"message\": \"Weekly study session\", \"expectedSessions\": 2, \"sessionDurationMinutes\": 60}"
+        }
+      }
+    },
+    {
+      "name": "Swap messages",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "/api/v1/swaps/user-id/messages?limit=30"
+      }
+    },
+    {
+      "name": "Submit review",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "/api/v1/swaps/user-id/reviews",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"rating\": 5, \"text\": \"Great exchange, very helpful.\"}"
+        }
+      }
+    },
+    {
+      "name": "Admin reports",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "/api/v1/admin/reports?page=1&limit=20"
+      }
+    }
+  ]
+}
