@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getPublicUser } from '../api/users';
+import RequestSwapDialog from '../components/swaps/RequestSwapDialog';
 import Avatar from '../components/ui/Avatar';
 import SkillBadge from '../components/ui/SkillBadge';
 import { ArrowRightIcon } from '../components/ui/Icons';
@@ -14,6 +15,7 @@ export default function UserProfilePage() {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [requestOpen, setRequestOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -117,11 +119,19 @@ export default function UserProfilePage() {
             </div>
           </div>
 
-          {isOwnProfile && (
+          {isOwnProfile ? (
             <Link to="/profile" className="ss-btn-secondary shrink-0 self-start">
               Edit profile
               <ArrowRightIcon className="h-4 w-4" />
             </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setRequestOpen(true)}
+              className="ss-btn-primary shrink-0 self-start"
+            >
+              Request swap
+            </button>
           )}
         </div>
 
@@ -209,6 +219,14 @@ export default function UserProfilePage() {
           </ul>
         )}
       </section>
+
+      {requestOpen && (
+        <RequestSwapDialog
+          targetUser={profile}
+          currentUser={currentUser}
+          onClose={() => setRequestOpen(false)}
+        />
+      )}
     </div>
   );
 }

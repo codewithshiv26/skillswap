@@ -142,11 +142,83 @@ function toUserSummary(user) {
   };
 }
 
+function serializeParticipant(value) {
+  if (!value) {
+    return null;
+  }
+  if (typeof value === 'object' && value.name !== undefined) {
+    return toUserSummary(value);
+  }
+  return {
+    id: idOf(value),
+    name: null,
+    avatarUrl: null,
+    branch: null,
+    year: null,
+  };
+}
+
+function serializeSkillSnapshot(snapshot = {}) {
+  return {
+    skillId: idOf(snapshot.skill),
+    slug: snapshot.slug || '',
+    name: snapshot.name || '',
+  };
+}
+
+function toSwapDto(swap, viewerId) {
+  const requesterId = idOf(swap.requester);
+  const recipientId = idOf(swap.recipient);
+  const viewer = viewerId ? String(viewerId) : null;
+  const confirmations = (swap.completion?.confirmations || []).map((id) => idOf(id));
+  const otherId = viewer === requesterId ? recipientId : requesterId;
+
+  return {
+    id: idOf(swap),
+    requester: serializeParticipant(swap.requester),
+    recipient: serializeParticipant(swap.recipient),
+    requestedSkill: serializeSkillSnapshot(swap.requestedSkill),
+    offeredSkill: serializeSkillSnapshot(swap.offeredSkill),
+    message: swap.message,
+    expectedSessions: swap.expectedSessions,
+    sessionDurationMinutes: swap.sessionDurationMinutes,
+    status: swap.status,
+    closureReason: swap.closureReason || null,
+    scheduledAt: swap.scheduledAt || null,
+    acceptedAt: swap.acceptedAt || null,
+    rejectedAt: swap.rejectedAt || null,
+    cancelledAt: swap.cancelledAt || null,
+    cancelledBy: swap.cancelledBy ? idOf(swap.cancelledBy) : null,
+    completedAt: swap.completedAt || null,
+    completion: {
+      confirmations,
+      firstConfirmedAt: swap.completion?.firstConfirmedAt || null,
+      secondConfirmedAt: swap.completion?.secondConfirmedAt || null,
+      autoResolveAt: swap.completion?.autoResolveAt || null,
+      autoResolved: Boolean(swap.completion?.autoResolved),
+      confirmedByMe: viewer ? confirmations.includes(viewer) : false,
+      confirmedByOther: otherId ? confirmations.includes(otherId) : false,
+    },
+    noShow: swap.noShow
+      ? {
+          reportedBy: idOf(swap.noShow.reportedBy),
+          reportedUser: idOf(swap.noShow.reportedUser),
+          reason: swap.noShow.reason || '',
+        }
+      : null,
+    noShowReportedAt: swap.noShowReportedAt || null,
+    viewerRole: viewer === requesterId ? 'requester' : viewer === recipientId ? 'recipient' : null,
+    createdAt: swap.createdAt,
+    updatedAt: swap.updatedAt,
+  };
+}
+
 module.exports = {
   idOf,
   toPrivateUser,
   toPublicUser,
   toUserSummary,
+  toSwapDto,
   ratingFields,
   serializeOfferedSkills,
   serializeNeededSkills,

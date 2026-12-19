@@ -1,7 +1,18 @@
 const User = require('../models/User');
+const Swap = require('../models/Swap');
 
 function round2(value) {
   return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+}
+
+function calculateSkillBadge(stats = {}, proofLinks = []) {
+  if (stats.completedSwaps >= 3 && stats.ratingCount > 0 && stats.averageRating >= 4) {
+    return 'Community Verified';
+  }
+  if (proofLinks.length > 0) {
+    return 'Proof added';
+  }
+  return 'Self-declared';
 }
 
 function computeTrust(user) {
@@ -60,4 +71,63 @@ async function recalculateUserTrust(userId) {
   return user;
 }
 
-module.exports = { computeTrust, recalculateUserTrust, round2 };
+async function recalculateUserStats(userId) {
+  const user = await User.findById(userId);
+  if (!user) {
+    return null;
+  }
+
+  const id = user._id;
+  const [completedSwaps, noShowCount, taughtRows] = await Promise.all([
+    Swap.countDocuments({
+      status: 'completed',
+      $or: [{ requester: id }, { recipient: id }],
+    }),
+    Swap.countDocuments({ status: 'no-show', 'noShow.reportedUser': id }),
+    Swap.aggregate([
+      {
+        $match: {
+          status: 'completed',
+          $or: [{ requester: id }, { recipient: id }],
+        },
+      },
+      {
+        $project: {
+          taughtSlug: {
+            $cond: [{ $eq: ['$requester', id] }, '$offeredSkill.slug', '$requestedSkill.slug'],
+          },
+        },
+      },
+      { $group: { _id: '$taughtSlug', count: { $sum: 1 } } },
+    ]),
+  ]);
+
+  const taughtBySlug = new Map(taughtRows.map((row) => [row._id, row.count]));
+  user.completedSwaps = completedSwaps;
+  user.noShowCount = noShowCount;
+
+  for (const entry of user.skillsOffered) {
+    const previous = entry.stats || {};
+    entry.stats = {
+      completedSwaps: taughtBySlug.get(entry.slug) || 0,
+      ratingCount: previous.ratingCount || 0,
+      ratingSum: previous.ratingSum || 0,
+      averageRating: previous.averageRating || 0,
+    };
+    entry.badge = calculateSkillBadge(entry.stats, entry.proofLinks || []);
+  }
+
+  const { score, breakdown } = computeTrust(user);
+  user.trustScore = score;
+  user.trustBreakdown = breakdown;
+  await user.save();
+  return user;
+}
+
+module.exports = {
+  computeTrust,
+  recalculateUserTrust,
+  recalculateUserStats,
+  calculateSkillBadge,
+  round2,
+};

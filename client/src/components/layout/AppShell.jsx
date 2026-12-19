@@ -3,12 +3,13 @@ import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../hooks/useToast';
 import Avatar from '../ui/Avatar';
 import ThemeToggle from '../ui/ThemeToggle';
-import { BoardIcon, LogOutIcon, SparkIcon, TagIcon, UserIcon } from '../ui/Icons';
+import { BoardIcon, LogOutIcon, SparkIcon, SwapIcon, TagIcon, UserIcon } from '../ui/Icons';
 
 const NAV_ITEMS = [
   { to: '/app', label: 'Dashboard', shortLabel: 'Home', icon: BoardIcon, end: true },
   { to: '/marketplace', label: 'Marketplace', shortLabel: 'Market', icon: TagIcon, end: false },
   { to: '/matches', label: 'Matches', shortLabel: 'Matches', icon: SparkIcon, end: false },
+  { to: '/swaps', label: 'Swaps', shortLabel: 'Swaps', icon: SwapIcon, end: false },
   { to: '/profile', label: 'Profile', shortLabel: 'Profile', icon: UserIcon, end: false },
 ];
 
@@ -41,7 +42,7 @@ export default function AppShell() {
             >
               SkillSwap<span className="text-cobalt">.</span>
             </NavLink>
-            <nav aria-label="Primary navigation" className="hidden items-center gap-1 sm:flex">
+            <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -84,9 +85,9 @@ export default function AppShell() {
 
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-5 py-2 backdrop-blur sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-3 py-2 backdrop-blur lg:hidden"
       >
-        <div className="mx-auto flex max-w-md items-center gap-1.5">
+        <div className="mx-auto flex max-w-lg items-center gap-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
@@ -95,13 +96,13 @@ export default function AppShell() {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-xs font-medium ${
+                  `flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-ticket px-1 py-1.5 text-[10px] font-medium ${
                     isActive ? 'bg-highlighter text-ink' : 'text-muted'
                   }`
                 }
               >
                 <Icon className="h-4 w-4" />
-                {item.shortLabel}
+                <span className="truncate">{item.shortLabel}</span>
               </NavLink>
             );
           })}
