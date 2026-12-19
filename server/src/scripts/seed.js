@@ -3,10 +3,11 @@ const env = require('../config/env');
 const { connectDB, disconnectDB } = require('../config/db');
 const User = require('../models/User');
 const Skill = require('../models/Skill');
+const Swap = require('../models/Swap');
 const demoUsers = require('../data/demoUsers');
 const seedCatalog = require('./seedCatalog');
 const { buildNeededSkillEntry, buildOfferedSkillEntry } = require('../utils/skills');
-const { recalculateUserTrust } = require('../utils/trust');
+const { recalculateUserStats, recalculateUserTrust } = require('../utils/trust');
 
 const DEMO_PASSWORD = 'Password@123';
 const ADMIN_PASSWORD = 'Admin@123';
@@ -71,6 +72,7 @@ async function seed() {
   const adminPasswordHash = await bcrypt.hash(ADMIN_PASSWORD, env.BCRYPT_ROUNDS);
 
   const catalogSlugs = new Set(catalogSkills.map((skill) => skill.slug));
+  const seededUsers = new Map();
 
   for (const demo of demoUsers) {
     const customSlugs = new Set();
@@ -143,6 +145,7 @@ async function seed() {
     }
 
     await recalculateUserTrust(user._id);
+    seededUsers.set(demo.email, user);
   }
 
   const admin = await User.findOneAndUpdate(
@@ -183,8 +186,150 @@ async function seed() {
   );
   await recalculateUserTrust(admin._id);
 
+  const now = Date.now();
+  const daysFromNow = (days) => new Date(now + days * 24 * 60 * 60 * 1000);
+
+  async function upsertSwap({
+    requesterEmail,
+    recipientEmail,
+    requestedSkillSlug,
+    offeredSkillSlug,
+    message,
+    expectedSessions,
+    sessionDurationMinutes,
+    status,
+    scheduledAt = null,
+    acceptedAt = null,
+    completedAt = null,
+  }) {
+    const requester = seededUsers.get(requesterEmail);
+    const recipient = seededUsers.get(recipientEmail);
+    if (!requester || !recipient) {
+      return;
+    }
+
+    const requestedEntry = recipient.skillsOffered.find(
+      (entry) => entry.slug === requestedSkillSlug,
+    );
+    const offeredEntry = requester.skillsOffered.find((entry) => entry.slug === offeredSkillSlug);
+    if (!requestedEntry || !offeredEntry) {
+      return;
+    }
+
+    const completed = status === 'completed';
+    const fields = {
+      requester: requester._id,
+      recipient: recipient._id,
+      requestedSkill: {
+        skill: requestedEntry.skill,
+        slug: requestedEntry.slug,
+        name: requestedEntry.name,
+      },
+      offeredSkill: {
+        skill: offeredEntry.skill,
+        slug: offeredEntry.slug,
+        name: offeredEntry.name,
+      },
+      message,
+      expectedSessions,
+      sessionDurationMinutes,
+      status,
+      closureReason: null,
+      scheduledAt,
+      acceptedAt,
+      rejectedAt: null,
+      cancelledAt: null,
+      cancelledBy: null,
+      completedAt,
+      completion: {
+        confirmations: completed ? [requester._id, recipient._id] : [],
+        firstConfirmedAt: completed ? completedAt : null,
+        secondConfirmedAt: completed ? completedAt : null,
+        autoResolveAt: null,
+        autoResolved: false,
+      },
+      noShow: null,
+      noShowReportedAt: null,
+      flaggedForAdmin: false,
+      flagReason: null,
+    };
+
+    await Swap.findOneAndUpdate(
+      {
+        requester: requester._id,
+        recipient: recipient._id,
+        'requestedSkill.slug': requestedSkillSlug,
+        'offeredSkill.slug': offeredSkillSlug,
+      },
+      { $set: fields },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    );
+  }
+
+  await upsertSwap({
+    requesterEmail: 'rohan.mehta@abes.ac.in',
+    recipientEmail: 'aditi.verma@abes.ac.in',
+    requestedSkillSlug: 'react',
+    offeredSkillSlug: 'data-structures-and-algorithms',
+    message:
+      'Can we swap DSA problem-solving for React component practice? I have four sessions in mind.',
+    expectedSessions: 4,
+    sessionDurationMinutes: 60,
+    status: 'pending',
+  });
+  await upsertSwap({
+    requesterEmail: 'aditi.verma@abes.ac.in',
+    recipientEmail: 'riya.sen@abes.ac.in',
+    requestedSkillSlug: 'system-design',
+    offeredSkillSlug: 'react',
+    message: 'I can help you build React projects if you walk me through system design basics.',
+    expectedSessions: 3,
+    sessionDurationMinutes: 90,
+    status: 'scheduled',
+    acceptedAt: daysFromNow(-1),
+    scheduledAt: daysFromNow(2),
+  });
+  await upsertSwap({
+    requesterEmail: 'simran.kaur@abes.ac.in',
+    recipientEmail: 'meera.nair@abes.ac.in',
+    requestedSkillSlug: 'figma',
+    offeredSkillSlug: 'html-and-css',
+    message: 'Let us trade Figma layouts for HTML and CSS fundamentals over three sessions.',
+    expectedSessions: 3,
+    sessionDurationMinutes: 60,
+    status: 'accepted',
+    acceptedAt: daysFromNow(-1),
+  });
+  await upsertSwap({
+    requesterEmail: 'dev.patel@abes.ac.in',
+    recipientEmail: 'rohan.mehta@abes.ac.in',
+    requestedSkillSlug: 'data-structures-and-algorithms',
+    offeredSkillSlug: 'python',
+    message: 'I want to strengthen my DSA in exchange for Python and notebook basics.',
+    expectedSessions: 4,
+    sessionDurationMinutes: 45,
+    status: 'pending',
+  });
+  await upsertSwap({
+    requesterEmail: 'kabir.singh@abes.ac.in',
+    recipientEmail: 'neel.bhatt@abes.ac.in',
+    requestedSkillSlug: 'aws',
+    offeredSkillSlug: 'nodejs',
+    message: 'I will walk you through Node.js APIs if you show me how to deploy on AWS.',
+    expectedSessions: 3,
+    sessionDurationMinutes: 60,
+    status: 'completed',
+    acceptedAt: daysFromNow(-5),
+    scheduledAt: daysFromNow(-3),
+    completedAt: daysFromNow(-2),
+  });
+
+  for (const user of seededUsers.values()) {
+    await recalculateUserStats(user._id);
+  }
+
   console.log(
-    `Seeded ${catalogSkills.length} catalog skills, ${demoUsers.length} demo users, and 1 admin.`,
+    `Seeded ${catalogSkills.length} catalog skills, ${demoUsers.length} demo users, 1 admin, and 5 demo swaps.`,
   );
   console.log(`Demo login: ${demoUsers[0].email} / ${DEMO_PASSWORD}`);
   console.log(`Admin login: admin@abes.ac.in / ${ADMIN_PASSWORD}`);
