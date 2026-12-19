@@ -100,14 +100,6 @@ export function CheckIcon({ className }) {
   );
 }
 
-export function XIcon({ className }) {
-  return (
-    <IconBase className={className}>
-      <path d="M18 6L6 18M6 6l12 12" />
-    </IconBase>
-  );
-}
-
 export function SparkIcon({ className }) {
   return (
     <IconBase className={className}>
