@@ -24,8 +24,3 @@ export async function deleteMe(payload) {
   const { data } = await api.delete('/users/me', { data: payload });
   return data.data;
 }
-
-export async function getPublicUser(userId) {
-  const { data } = await api.get(`/users/${userId}`);
-  return data.data.user;
-}
