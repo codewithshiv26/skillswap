@@ -213,12 +213,64 @@ function toSwapDto(swap, viewerId) {
   };
 }
 
+function toMessageDto(message, senderDoc = null) {
+  const senderValue = senderDoc || message.sender;
+  const sender =
+    senderValue && typeof senderValue === 'object' && senderValue.name !== undefined
+      ? toUserSummary(senderValue)
+      : { id: idOf(senderValue), name: null, avatarUrl: null, branch: null, year: null };
+
+  return {
+    id: idOf(message),
+    swapId: idOf(message.swap),
+    sender,
+    body: message.body,
+    readBy: (message.readBy || []).map((id) => idOf(id)),
+    createdAt: message.createdAt,
+    updatedAt: message.updatedAt,
+  };
+}
+
+function toBlockDto(block) {
+  return {
+    id: idOf(block),
+    user: serializeParticipant(block.blocked),
+    createdAt: block.createdAt,
+  };
+}
+
+function toReportDto(report, { includePeople = false } = {}) {
+  const result = {
+    id: idOf(report),
+    category: report.category,
+    description: report.description,
+    status: report.status,
+    adminNote: report.adminNote || '',
+    swapId: report.swap ? idOf(report.swap) : null,
+    messageId: report.message ? idOf(report.message) : null,
+    createdAt: report.createdAt,
+    updatedAt: report.updatedAt,
+  };
+
+  if (includePeople) {
+    result.reporter = serializeParticipant(report.reporter);
+    result.reportedUser = serializeParticipant(report.reportedUser);
+    result.reviewedBy = report.reviewedBy ? serializeParticipant(report.reviewedBy) : null;
+    result.reviewedAt = report.reviewedAt || null;
+  }
+
+  return result;
+}
+
 module.exports = {
   idOf,
   toPrivateUser,
   toPublicUser,
   toUserSummary,
   toSwapDto,
+  toMessageDto,
+  toBlockDto,
+  toReportDto,
   ratingFields,
   serializeOfferedSkills,
   serializeNeededSkills,

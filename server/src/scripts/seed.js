@@ -4,6 +4,7 @@ const { connectDB, disconnectDB } = require('../config/db');
 const User = require('../models/User');
 const Skill = require('../models/Skill');
 const Swap = require('../models/Swap');
+const Message = require('../models/Message');
 const demoUsers = require('../data/demoUsers');
 const seedCatalog = require('./seedCatalog');
 const { buildNeededSkillEntry, buildOfferedSkillEntry } = require('../utils/skills');
@@ -254,7 +255,7 @@ async function seed() {
       flagReason: null,
     };
 
-    await Swap.findOneAndUpdate(
+    const saved = await Swap.findOneAndUpdate(
       {
         requester: requester._id,
         recipient: recipient._id,
@@ -264,6 +265,7 @@ async function seed() {
       { $set: fields },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
+    return saved;
   }
 
   await upsertSwap({
@@ -277,7 +279,7 @@ async function seed() {
     sessionDurationMinutes: 60,
     status: 'pending',
   });
-  await upsertSwap({
+  const aditiRiyaSwap = await upsertSwap({
     requesterEmail: 'aditi.verma@abes.ac.in',
     recipientEmail: 'riya.sen@abes.ac.in',
     requestedSkillSlug: 'system-design',
@@ -289,7 +291,7 @@ async function seed() {
     acceptedAt: daysFromNow(-1),
     scheduledAt: daysFromNow(2),
   });
-  await upsertSwap({
+  const simranMeeraSwap = await upsertSwap({
     requesterEmail: 'simran.kaur@abes.ac.in',
     recipientEmail: 'meera.nair@abes.ac.in',
     requestedSkillSlug: 'figma',
@@ -310,7 +312,7 @@ async function seed() {
     sessionDurationMinutes: 45,
     status: 'pending',
   });
-  await upsertSwap({
+  const kabirNeelSwap = await upsertSwap({
     requesterEmail: 'kabir.singh@abes.ac.in',
     recipientEmail: 'neel.bhatt@abes.ac.in',
     requestedSkillSlug: 'aws',
@@ -324,12 +326,60 @@ async function seed() {
     completedAt: daysFromNow(-2),
   });
 
+  async function upsertSeedMessage({ swap, senderEmail, body, readByBoth = true }) {
+    if (!swap) {
+      return;
+    }
+    const sender = seededUsers.get(senderEmail);
+    if (!sender) {
+      return;
+    }
+    const readBy = readByBoth ? [swap.requester, swap.recipient] : [sender._id];
+    await Message.findOneAndUpdate(
+      { swap: swap._id, sender: sender._id, body },
+      { $setOnInsert: { swap: swap._id, sender: sender._id, body, readBy } },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    );
+  }
+
+  await upsertSeedMessage({
+    swap: aditiRiyaSwap,
+    senderEmail: 'riya.sen@abes.ac.in',
+    body: 'Hi Aditi! I can walk you through system design basics over three sessions.',
+  });
+  await upsertSeedMessage({
+    swap: aditiRiyaSwap,
+    senderEmail: 'aditi.verma@abes.ac.in',
+    body: 'Perfect. I will bring my React project so we can trade feedback as we go.',
+  });
+  await upsertSeedMessage({
+    swap: aditiRiyaSwap,
+    senderEmail: 'riya.sen@abes.ac.in',
+    body: 'Thursday 5 pm works for me. Shall we meet in the library?',
+    readByBoth: false,
+  });
+  await upsertSeedMessage({
+    swap: simranMeeraSwap,
+    senderEmail: 'simran.kaur@abes.ac.in',
+    body: 'Excited to swap HTML/CSS fundamentals for Figma layout tips!',
+  });
+  await upsertSeedMessage({
+    swap: kabirNeelSwap,
+    senderEmail: 'kabir.singh@abes.ac.in',
+    body: 'Thanks for the AWS walkthrough, the deployment worked on the first try!',
+  });
+  await upsertSeedMessage({
+    swap: kabirNeelSwap,
+    senderEmail: 'neel.bhatt@abes.ac.in',
+    body: 'Node APIs made much more sense after your notes. Happy to help again.',
+  });
+
   for (const user of seededUsers.values()) {
     await recalculateUserStats(user._id);
   }
 
   console.log(
-    `Seeded ${catalogSkills.length} catalog skills, ${demoUsers.length} demo users, 1 admin, and 5 demo swaps.`,
+    `Seeded ${catalogSkills.length} catalog skills, ${demoUsers.length} demo users, 1 admin, 5 demo swaps, and 6 demo messages.`,
   );
   console.log(`Demo login: ${demoUsers[0].email} / ${DEMO_PASSWORD}`);
   console.log(`Admin login: admin@abes.ac.in / ${ADMIN_PASSWORD}`);
