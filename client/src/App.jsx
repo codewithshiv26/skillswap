@@ -9,10 +9,13 @@ import { ToastProvider } from './context/ToastContext';
 import DashboardPage from './pages/DashboardPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import LoginPage from './pages/LoginPage';
+import MarketplacePage from './pages/MarketplacePage';
+import MatchesPage from './pages/MatchesPage';
 import NotFoundPage from './pages/NotFoundPage';
 import ProfilePage from './pages/ProfilePage';
 import RegisterPage from './pages/RegisterPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
+import UserProfilePage from './pages/UserProfilePage';
 import VerifyOtpPage from './pages/VerifyOtpPage';
 
 export default function App() {
@@ -35,6 +38,9 @@ export default function App() {
               <Route element={<ProtectedRoute />}>
                 <Route element={<AppShell />}>
                   <Route path="/app" element={<DashboardPage />} />
+                  <Route path="/marketplace" element={<MarketplacePage />} />
+                  <Route path="/matches" element={<MatchesPage />} />
+                  <Route path="/users/:id" element={<UserProfilePage />} />
                   <Route path="/profile" element={<ProfilePage />} />
                 </Route>
               </Route>

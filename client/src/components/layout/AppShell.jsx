@@ -3,11 +3,13 @@ import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../hooks/useToast';
 import Avatar from '../ui/Avatar';
 import ThemeToggle from '../ui/ThemeToggle';
-import { BoardIcon, LogOutIcon, UserIcon } from '../ui/Icons';
+import { BoardIcon, LogOutIcon, SparkIcon, TagIcon, UserIcon } from '../ui/Icons';
 
 const NAV_ITEMS = [
-  { to: '/app', label: 'Dashboard', icon: BoardIcon, end: true },
-  { to: '/profile', label: 'Profile', icon: UserIcon, end: false },
+  { to: '/app', label: 'Dashboard', shortLabel: 'Home', icon: BoardIcon, end: true },
+  { to: '/marketplace', label: 'Marketplace', shortLabel: 'Market', icon: TagIcon, end: false },
+  { to: '/matches', label: 'Matches', shortLabel: 'Matches', icon: SparkIcon, end: false },
+  { to: '/profile', label: 'Profile', shortLabel: 'Profile', icon: UserIcon, end: false },
 ];
 
 function navClass({ isActive }) {
@@ -84,7 +86,7 @@ export default function AppShell() {
         aria-label="Mobile navigation"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-5 py-2 backdrop-blur sm:hidden"
       >
-        <div className="mx-auto flex max-w-md items-center gap-2">
+        <div className="mx-auto flex max-w-md items-center gap-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
@@ -93,13 +95,13 @@ export default function AppShell() {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium ${
+                  `flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-xs font-medium ${
                     isActive ? 'bg-highlighter text-ink' : 'text-muted'
                   }`
                 }
               >
                 <Icon className="h-4 w-4" />
-                {item.label}
+                {item.shortLabel}
               </NavLink>
             );
           })}
