@@ -125,3 +125,12 @@ export function SearchIcon({ className }) {
     </IconBase>
   );
 }
+
+export function SwapIcon({ className }) {
+  return (
+    <IconBase className={className}>
+      <path d="M4 8h14l-3-3" />
+      <path d="M20 16H6l3 3" />
+    </IconBase>
+  );
+}
