@@ -3,6 +3,7 @@ import { replaceNeededSkills, replaceOfferedSkills } from '../../api/users';
 import { useToast } from '../../hooks/useToast';
 import { SKILL_LEVELS } from '../../utils/constants';
 import { getApiError, isHttpUrl } from '../../utils/validation';
+import SkillAutocomplete from '../market/SkillAutocomplete';
 import SkillBadge from '../ui/SkillBadge';
 import Spinner from '../ui/Spinner';
 import { PlusIcon, TrashIcon } from '../ui/Icons';
@@ -207,14 +208,13 @@ export default function SkillsEditor({ user, onUserChange }) {
             <label htmlFor="offered-skill-name" className="ss-label text-xs">
               Skill name
             </label>
-            <input
+            <SkillAutocomplete
               id="offered-skill-name"
               value={offeredDraft.name}
-              onChange={(event) => {
-                setOfferedDraft((current) => ({ ...current, name: event.target.value }));
+              onChange={(value) => {
+                setOfferedDraft((current) => ({ ...current, name: value }));
                 setOfferedError('');
               }}
-              className="ss-input"
               placeholder="e.g. React"
               disabled={offeredBusy}
             />
@@ -345,18 +345,23 @@ export default function SkillsEditor({ user, onUserChange }) {
             Add a skill to learn
           </label>
           <div className="flex flex-col gap-2 sm:flex-row">
-            <input
-              id="needed-skill-name"
-              value={neededName}
-              onChange={(event) => {
-                setNeededName(event.target.value);
-                setNeededError('');
-              }}
-              className="ss-input"
-              placeholder="e.g. Data Structures"
+            <div className="min-w-0 flex-1">
+              <SkillAutocomplete
+                id="needed-skill-name"
+                value={neededName}
+                onChange={(value) => {
+                  setNeededName(value);
+                  setNeededError('');
+                }}
+                placeholder="e.g. Data Structures"
+                disabled={neededBusy}
+              />
+            </div>
+            <button
+              type="submit"
               disabled={neededBusy}
-            />
-            <button type="submit" disabled={neededBusy} className="ss-btn-secondary shrink-0">
+              className="ss-btn-secondary shrink-0 self-start sm:self-auto"
+            >
               {neededBusy ? <Spinner /> : <PlusIcon className="h-4 w-4" />}
               {neededBusy ? 'Saving…' : 'Add'}
             </button>
