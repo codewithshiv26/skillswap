@@ -9,12 +9,24 @@ process.env.OTP_RATE_LIMIT_MAX = '10000';
 
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const { connectDB, disconnectDB } = require('../src/config/db');
+const User = require('../src/models/User');
+const Skill = require('../src/models/Skill');
+const RefreshToken = require('../src/models/RefreshToken');
 
 let mongoServer;
 
 beforeAll(async () => {
   mongoServer = await MongoMemoryServer.create();
   await connectDB(mongoServer.getUri());
+  await Promise.all([User.syncIndexes(), Skill.syncIndexes(), RefreshToken.syncIndexes()]);
+});
+
+beforeEach(async () => {
+  await Promise.all([User.deleteMany({}), Skill.deleteMany({}), RefreshToken.deleteMany({})]);
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
 });
 
 afterAll(async () => {

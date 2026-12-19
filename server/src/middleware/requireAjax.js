@@ -17,7 +17,8 @@ function requireAjax(req, _res, next) {
     );
   }
 
-  const hasBody = Boolean(req.get('content-length')) || Boolean(req.get('transfer-encoding'));
+  const contentLength = Number(req.get('content-length') || 0);
+  const hasBody = contentLength > 0 || Boolean(req.get('transfer-encoding'));
   if (hasBody && !req.is('application/json')) {
     return next(
       new ApiError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Request body must use application/json'),
