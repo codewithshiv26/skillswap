@@ -10,6 +10,8 @@ import {
   scheduleSwap,
 } from '../api/swaps';
 import ChatPanel from '../components/chat/ChatPanel';
+import ReviewCard from '../components/reviews/ReviewCard';
+import ReviewDialog from '../components/reviews/ReviewDialog';
 import SwapStatusBadge from '../components/swaps/SwapStatusBadge';
 import SwapTimeline from '../components/swaps/SwapTimeline';
 import Avatar from '../components/ui/Avatar';
@@ -30,6 +32,8 @@ export default function SwapDetailPage() {
   const { user: currentUser } = useAuth();
   const { showToast } = useToast();
   const [swap, setSwap] = useState(null);
+  const [reviews, setReviews] = useState([]);
+  const [reviewDialog, setReviewDialog] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [actionError, setActionError] = useState('');
@@ -45,9 +49,12 @@ export default function SwapDetailPage() {
     getSwap(id)
       .then((data) => {
         if (active) {
-          setSwap(data);
+          setSwap(data.swap);
+          setReviews(data.reviews);
           setScheduleValue(
-            data.scheduledAt ? toDateTimeLocal(data.scheduledAt) : getDefaultScheduleValue(1),
+            data.swap.scheduledAt
+              ? toDateTimeLocal(data.swap.scheduledAt)
+              : getDefaultScheduleValue(1),
           );
         }
       })
@@ -166,6 +173,20 @@ export default function SwapDetailPage() {
     swap.status === 'scheduled' && confirmationsCount === 0 && scheduledStarted;
   const showNoShowLocked =
     swap.status === 'scheduled' && confirmationsCount === 0 && !scheduledStarted;
+  const myReview = reviews.find((review) => review.reviewer?.id === currentUser?.id);
+  const otherReview = reviews.find((review) => review.reviewer?.id === other?.id);
+  const otherTaughtSkill = isRequester ? swap.requestedSkill : swap.offeredSkill;
+  const canEditMyReview = myReview && new Date(myReview.editableUntil).getTime() > Date.now();
+
+  const handleReviewSaved = async () => {
+    try {
+      const data = await getSwap(swap.id);
+      setSwap(data.swap);
+      setReviews(data.reviews);
+    } catch (error) {
+      showToast(getApiError(error, 'Could not refresh reviews.'), 'error');
+    }
+  };
 
   return (
     <div className="ss-enter mx-auto max-w-5xl space-y-6">
@@ -492,6 +513,66 @@ export default function SwapDetailPage() {
               </p>
             )}
           </section>
+
+          {swap.status === 'completed' && (
+            <section className="ss-card p-6">
+              <h2 className="font-display text-2xl font-semibold">Reviews</h2>
+              <p className="mt-1 text-sm leading-relaxed text-muted">
+                Share how the swap went. Reviews can be edited for 24 hours after posting.
+              </p>
+
+              <div className="mt-5 space-y-4">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-ink">Your review</h3>
+                    {myReview &&
+                      (canEditMyReview ? (
+                        <button
+                          type="button"
+                          onClick={() => setReviewDialog({ mode: 'edit', review: myReview })}
+                          className="ss-link text-xs"
+                        >
+                          Edit review
+                        </button>
+                      ) : (
+                        <span className="text-[11px] text-muted">Edit window closed</span>
+                      ))}
+                  </div>
+                  {myReview ? (
+                    <div className="mt-2">
+                      <ReviewCard review={myReview} />
+                    </div>
+                  ) : (
+                    <div className="mt-2 rounded-ticket border border-dashed border-line bg-canvas/60 p-4">
+                      <p className="text-sm leading-relaxed text-muted">
+                        How did {other?.name || 'your partner'} do teaching {otherTaughtSkill.name}?
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setReviewDialog({ mode: 'create' })}
+                        className="ss-btn-primary mt-3"
+                      >
+                        Leave a review
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <h3 className="text-sm font-semibold text-ink">Their review</h3>
+                  {otherReview ? (
+                    <div className="mt-2">
+                      <ReviewCard review={otherReview} />
+                    </div>
+                  ) : (
+                    <p className="mt-2 rounded-ticket border border-dashed border-line bg-canvas/60 p-4 text-sm text-muted">
+                      No review from {other?.name || 'the other student'} yet.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </section>
+          )}
         </div>
 
         <aside className="space-y-6">
@@ -562,6 +643,17 @@ export default function SwapDetailPage() {
           </section>
         </aside>
       </div>
+
+      {reviewDialog && (
+        <ReviewDialog
+          swapId={swap.id}
+          targetUser={other}
+          skillName={otherTaughtSkill.name}
+          existingReview={reviewDialog.mode === 'edit' ? reviewDialog.review : null}
+          onClose={() => setReviewDialog(null)}
+          onSaved={handleReviewSaved}
+        />
+      )}
     </div>
   );
 }

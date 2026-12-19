@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { getUserReviews } from '../api/reviews';
 import { getPublicUser } from '../api/users';
+import ReviewCard from '../components/reviews/ReviewCard';
+import StarRating from '../components/reviews/StarRating';
 import RequestSwapDialog from '../components/swaps/RequestSwapDialog';
 import Avatar from '../components/ui/Avatar';
 import SkillBadge from '../components/ui/SkillBadge';
@@ -16,6 +19,43 @@ export default function UserProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [requestOpen, setRequestOpen] = useState(false);
+  const [reviews, setReviews] = useState([]);
+  const [reviewsMeta, setReviewsMeta] = useState(null);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [reviewsError, setReviewsError] = useState('');
+  const [reviewsPage, setReviewsPage] = useState(1);
+
+  useEffect(() => {
+    setReviewsPage(1);
+  }, [id]);
+
+  useEffect(() => {
+    let active = true;
+    setReviewsLoading(true);
+    setReviewsError('');
+
+    getUserReviews(id, { page: reviewsPage, limit: 5 })
+      .then((data) => {
+        if (active) {
+          setReviews(data.items);
+          setReviewsMeta(data.pagination);
+        }
+      })
+      .catch((requestError) => {
+        if (active) {
+          setReviewsError(getApiError(requestError, 'Could not load reviews for this student.'));
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setReviewsLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [id, reviewsPage]);
 
   useEffect(() => {
     let active = true;
@@ -108,10 +148,18 @@ export default function UserProfilePage() {
                 <span className="rounded-full border border-line bg-canvas px-2.5 py-1 font-medium text-ink">
                   Trust {Math.round(profile.trustScore)}
                 </span>
-                <span className="rounded-full border border-line bg-canvas px-2.5 py-1 text-muted">
-                  {profile.ratingLabel ||
-                    `${Number(profile.averageRating).toFixed(1)} / 5 · ${profile.reviewCount} reviews`}
-                </span>
+                {profile.reviewCount > 0 ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas px-2.5 py-1 text-muted">
+                    <StarRating value={profile.averageRating} size="text-xs" />
+                    <span>
+                      {profile.reviewCount} review{profile.reviewCount === 1 ? '' : 's'}
+                    </span>
+                  </span>
+                ) : (
+                  <span className="rounded-full border border-line bg-canvas px-2.5 py-1 text-muted">
+                    New member
+                  </span>
+                )}
                 <span className="rounded-full border border-line bg-canvas px-2.5 py-1 text-muted">
                   {profile.completedSwaps} completed swaps
                 </span>
@@ -217,6 +265,70 @@ export default function UserProfilePage() {
               </li>
             ))}
           </ul>
+        )}
+      </section>
+
+      <section className="ss-card p-6">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-display text-2xl font-semibold">Reviews</h2>
+          <span className="text-xs text-muted">
+            {profile.reviewCount} review{profile.reviewCount === 1 ? '' : 's'}
+          </span>
+        </div>
+
+        {reviewsError && (
+          <p
+            role="alert"
+            className="mt-4 rounded-ticket border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger"
+          >
+            {reviewsError}
+          </p>
+        )}
+
+        {reviewsLoading ? (
+          <div className="mt-4 space-y-3" aria-busy="true">
+            {[0, 1].map((item) => (
+              <div
+                key={item}
+                className="h-24 animate-pulse rounded-ticket bg-line/30 motion-reduce:animate-none"
+              />
+            ))}
+            <span className="sr-only">Loading reviews…</span>
+          </div>
+        ) : reviews.length === 0 ? (
+          <p className="mt-4 rounded-ticket border border-dashed border-line bg-canvas/60 px-4 py-5 text-sm text-muted">
+            No reviews yet. Reviews appear after both students confirm a completed swap.
+          </p>
+        ) : (
+          <div className="mt-4 space-y-3">
+            {reviews.map((review) => (
+              <ReviewCard key={review.id} review={review} />
+            ))}
+          </div>
+        )}
+
+        {reviewsMeta && reviewsMeta.totalPages > 1 && (
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4">
+            <button
+              type="button"
+              onClick={() => setReviewsPage((current) => Math.max(1, current - 1))}
+              disabled={reviewsPage <= 1 || reviewsLoading}
+              className="ss-btn-secondary px-3.5 py-1.5 text-xs"
+            >
+              Previous
+            </button>
+            <span className="text-xs text-muted">
+              Page {reviewsMeta.page} of {reviewsMeta.totalPages}
+            </span>
+            <button
+              type="button"
+              onClick={() => setReviewsPage((current) => current + 1)}
+              disabled={reviewsPage >= reviewsMeta.totalPages || reviewsLoading}
+              className="ss-btn-secondary px-3.5 py-1.5 text-xs"
+            >
+              Next
+            </button>
+          </div>
         )}
       </section>
 
