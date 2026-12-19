@@ -9,6 +9,10 @@ const SWAP_STATUSES = ['pending', 'accepted', 'scheduled', 'completed', 'cancell
 const SWAP_ACTIVE_STATUSES = ['pending', 'accepted', 'scheduled'];
 const CLOSURE_REASONS = ['rejected', 'cancelled_by_requester', 'cancelled_by_recipient'];
 const CHAT_ENABLED_STATUSES = ['accepted', 'scheduled', 'completed'];
+const REPORT_CATEGORIES = ['harassment', 'spam', 'inappropriate', 'no_show', 'other'];
+const REPORT_STATUSES = ['open', 'reviewed', 'dismissed', 'actioned'];
+const CHAT_SAFETY_NOTICE =
+  'Keep it safe: never share OTPs, passwords, phone numbers, or financial details. Meet in public campus spaces.';
 
 module.exports = {
   BRANCHES,
@@ -22,4 +26,7 @@ module.exports = {
   SWAP_ACTIVE_STATUSES,
   CLOSURE_REASONS,
   CHAT_ENABLED_STATUSES,
+  REPORT_CATEGORIES,
+  REPORT_STATUSES,
+  CHAT_SAFETY_NOTICE,
 };
