@@ -15,7 +15,10 @@ export async function listSwaps(params = {}) {
 
 export async function getSwap(swapId) {
   const { data } = await api.get(`/swaps/${swapId}`);
-  return data.data.swap;
+  return {
+    swap: data.data.swap,
+    reviews: data.data.reviews || [],
+  };
 }
 
 export async function acceptSwap(swapId) {

@@ -262,6 +262,26 @@ function toReportDto(report, { includePeople = false } = {}) {
   return result;
 }
 
+function toReviewDto(review) {
+  const created = review.createdAt ? new Date(review.createdAt) : null;
+  const editableUntil = created ? new Date(created.getTime() + 24 * 60 * 60 * 1000) : null;
+
+  return {
+    id: idOf(review),
+    swapId: idOf(review.swap),
+    reviewer: serializeParticipant(review.reviewer),
+    reviewee: serializeParticipant(review.reviewee),
+    rating: review.rating,
+    text: review.text,
+    skillSlug: review.skillSlug,
+    editedAt: review.editedAt || null,
+    isEdited: Boolean(review.editedAt),
+    editableUntil,
+    createdAt: review.createdAt,
+    updatedAt: review.updatedAt,
+  };
+}
+
 module.exports = {
   idOf,
   toPrivateUser,
@@ -271,6 +291,7 @@ module.exports = {
   toMessageDto,
   toBlockDto,
   toReportDto,
+  toReviewDto,
   ratingFields,
   serializeOfferedSkills,
   serializeNeededSkills,

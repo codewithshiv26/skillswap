@@ -1,4 +1,5 @@
 const Block = require('../models/Block');
+const Review = require('../models/Review');
 const Swap = require('../models/Swap');
 const User = require('../models/User');
 const env = require('../config/env');
@@ -6,7 +7,7 @@ const { SWAP_ACTIVE_STATUSES } = require('../config/constants');
 const ApiError = require('../utils/ApiError');
 const { normalizeSkillSlug } = require('../utils/skillSlug');
 const { idString, isParticipant, otherParticipantId } = require('../utils/swapPolicy');
-const { toSwapDto } = require('../utils/serializers');
+const { toReviewDto, toSwapDto } = require('../utils/serializers');
 const { recalculateUserStats } = require('../utils/trust');
 
 const PARTICIPANT_FIELDS = 'name avatarUrl branch year isDeleted';
@@ -190,9 +191,16 @@ async function getSwap(req, res) {
     throw new ApiError(404, 'SWAP_NOT_FOUND', 'Swap request not found');
   }
 
+  const reviews = await Review.find({ swap: swap._id })
+    .populate('reviewer', PARTICIPANT_FIELDS)
+    .populate('reviewee', PARTICIPANT_FIELDS);
+
   return res.json({
     success: true,
-    data: { swap: toSwapDto(swap, req.user._id) },
+    data: {
+      swap: toSwapDto(swap, req.user._id),
+      reviews: reviews.map(toReviewDto),
+    },
   });
 }
 

@@ -16,6 +16,7 @@ const Swap = require('../src/models/Swap');
 const Message = require('../src/models/Message');
 const Block = require('../src/models/Block');
 const Report = require('../src/models/Report');
+const Review = require('../src/models/Review');
 
 let mongoServer;
 
@@ -30,6 +31,7 @@ beforeAll(async () => {
     Message.syncIndexes(),
     Block.syncIndexes(),
     Report.syncIndexes(),
+    Review.syncIndexes(),
   ]);
 });
 
@@ -42,6 +44,7 @@ beforeEach(async () => {
     Message.deleteMany({}),
     Block.deleteMany({}),
     Report.deleteMany({}),
+    Review.deleteMany({}),
   ]);
 });
 

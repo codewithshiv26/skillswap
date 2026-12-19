@@ -6,6 +6,7 @@ const skillRoutes = require('./skill.routes');
 const marketplaceRoutes = require('./marketplace.routes');
 const swapRoutes = require('./swap.routes');
 const chatRoutes = require('./chat.routes');
+const reviewRoutes = require('./review.routes');
 const { authLimiter } = require('../middleware/rateLimit');
 
 const router = express.Router();
@@ -16,6 +17,7 @@ router.use('/users', userRoutes);
 router.use('/skills', skillRoutes);
 router.use('/marketplace', marketplaceRoutes);
 router.use(chatRoutes);
+router.use(reviewRoutes);
 router.use('/swaps', swapRoutes);
 
 module.exports = router;
