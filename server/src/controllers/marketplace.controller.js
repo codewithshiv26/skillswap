@@ -8,6 +8,7 @@ function baseUserFilter(viewerId) {
     isDeleted: false,
     isDisabled: false,
     isVerified: true,
+    'skillsOffered.0': { $exists: true },
   };
 }
 
