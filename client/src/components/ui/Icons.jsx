@@ -107,3 +107,21 @@ export function SparkIcon({ className }) {
     </IconBase>
   );
 }
+
+export function TagIcon({ className }) {
+  return (
+    <IconBase className={className}>
+      <path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V4a1 1 0 0 1 1-1h9l7.6 7.6a2 2 0 0 1 0 2.8z" />
+      <circle cx="7.5" cy="7.5" r="1.2" />
+    </IconBase>
+  );
+}
+
+export function SearchIcon({ className }) {
+  return (
+    <IconBase className={className}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M21 21l-4.3-4.3" />
+    </IconBase>
+  );
+}
