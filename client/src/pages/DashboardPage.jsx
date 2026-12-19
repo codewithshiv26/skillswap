@@ -1,4 +1,8 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { getMatches } from '../api/marketplace';
+import MarketCard from '../components/market/MarketCard';
+import MarketCardSkeleton from '../components/market/MarketCardSkeleton';
 import SkillBadge from '../components/ui/SkillBadge';
 import { ArrowRightIcon, CheckIcon, SparkIcon } from '../components/ui/Icons';
 import { useAuth } from '../hooks/useAuth';
@@ -14,6 +18,33 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const firstName = user.name.split(' ')[0];
   const breakdown = user.trustBreakdown || {};
+
+  const [matches, setMatches] = useState([]);
+  const [matchesLoading, setMatchesLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    getMatches(3)
+      .then((data) => {
+        if (active) {
+          setMatches(data.items);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setMatches([]);
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setMatchesLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const checklist = [
     { label: 'College email verified', done: Boolean(user.isVerified) },
@@ -63,6 +94,48 @@ export default function DashboardPage() {
           <ArrowRightIcon className="h-4 w-4" />
         </Link>
       </header>
+
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 font-display text-2xl font-semibold">
+              <SparkIcon className="h-5 w-5 text-cobalt" />
+              Suggested matches
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted">
+              Two-way overlaps, with perfect matches first.
+            </p>
+          </div>
+          <Link to="/matches" className="ss-link text-sm">
+            See all matches
+          </Link>
+        </div>
+
+        {matchesLoading ? (
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3" aria-busy="true">
+            {[0, 1, 2].map((item) => (
+              <MarketCardSkeleton key={item} />
+            ))}
+            <span className="sr-only">Loading suggested matches…</span>
+          </div>
+        ) : matches.length === 0 ? (
+          <div className="ss-card p-6">
+            <p className="font-display text-xl font-semibold">No suggested matches yet</p>
+            <p className="mt-1 text-sm leading-relaxed text-muted">
+              Add at least one offered skill and one skill you want to learn, then check back here.
+            </p>
+            <Link to="/profile" className="ss-link mt-2 inline-block text-sm">
+              Update skills
+            </Link>
+          </div>
+        ) : (
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {matches.map((item) => (
+              <MarketCard key={item.user.id} user={item.user} match={item.match} />
+            ))}
+          </div>
+        )}
+      </section>
 
       <section className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="ss-card p-6">
@@ -230,24 +303,6 @@ export default function DashboardPage() {
             </ul>
           )}
         </div>
-      </section>
-
-      <section className="flex flex-col gap-4 rounded-card border border-cobalt/25 bg-cobalt/5 p-6 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-highlighter text-ink">
-            <SparkIcon className="h-5 w-5" />
-          </span>
-          <div>
-            <h2 className="font-display text-xl font-semibold">Your board is ready for matches</h2>
-            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
-              When classmates add overlapping skills, two-way matches and swap requests will show up
-              here.
-            </p>
-          </div>
-        </div>
-        <Link to="/profile" className="ss-btn-secondary shrink-0">
-          Review profile
-        </Link>
       </section>
     </div>
   );
