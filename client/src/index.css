@@ -44,3 +44,124 @@
     color: rgb(22 33 58);
   }
 }
+
+@layer components {
+  .ss-card {
+    @apply rounded-card border border-line bg-surface shadow-ss;
+  }
+
+  .ss-label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+
+  .ss-input {
+    @apply w-full rounded-ticket border border-line bg-surface px-3.5 py-2.5 text-sm text-ink transition placeholder:text-muted/70;
+  }
+
+  .ss-select {
+    @apply w-full rounded-ticket border border-line bg-surface px-3.5 py-2.5 text-sm text-ink transition;
+  }
+
+  .ss-textarea {
+    @apply min-h-[120px] w-full resize-y rounded-ticket border border-line bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-ink transition placeholder:text-muted/70;
+  }
+
+  .ss-input:focus,
+  .ss-select:focus,
+  .ss-textarea:focus {
+    @apply border-cobalt outline-none ring-2 ring-cobalt/25;
+  }
+
+  .ss-input[aria-invalid='true'],
+  .ss-select[aria-invalid='true'],
+  .ss-textarea[aria-invalid='true'] {
+    @apply border-danger ring-2 ring-danger/20;
+  }
+
+  .ss-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-cobalt px-5 py-2.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60 dark:text-canvas;
+  }
+
+  .ss-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .ss-btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium text-muted transition disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .ss-btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-danger px-5 py-2.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .ss-icon-btn {
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-muted transition;
+  }
+
+  .ss-link {
+    @apply font-semibold text-cobalt underline-offset-4;
+  }
+
+  .ss-btn-primary:focus-visible,
+  .ss-btn-secondary:focus-visible,
+  .ss-btn-ghost:focus-visible,
+  .ss-btn-danger:focus-visible,
+  .ss-icon-btn:focus-visible,
+  .ss-link:focus-visible {
+    outline: 2px solid rgb(var(--ss-cobalt));
+    outline-offset: 2px;
+  }
+}
+
+@media (hover: hover) {
+  .ss-btn-primary:hover:not(:disabled) {
+    background-color: rgb(var(--ss-cobalt) / 0.9);
+  }
+
+  .ss-btn-secondary:hover:not(:disabled) {
+    border-color: rgb(var(--ss-cobalt) / 0.45);
+    background-color: rgb(var(--ss-cobalt) / 0.07);
+  }
+
+  .ss-btn-ghost:hover:not(:disabled),
+  .ss-icon-btn:hover:not(:disabled) {
+    background-color: rgb(var(--ss-ink) / 0.06);
+    color: rgb(var(--ss-ink));
+  }
+
+  .ss-btn-danger:hover:not(:disabled) {
+    background-color: rgb(var(--ss-danger) / 0.9);
+  }
+
+  .ss-link:hover {
+    text-decoration: underline;
+  }
+}
+
+@keyframes ss-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ss-enter {
+  animation: ss-enter 0.4s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-enter {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
