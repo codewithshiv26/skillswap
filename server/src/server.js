@@ -10,6 +10,7 @@ async function start() {
 
   const httpServer = http.createServer(app);
   const io = initSockets(httpServer);
+  app.set('io', io);
 
   httpServer.listen(env.PORT, () => {
     console.log(`SkillSwap API listening on port ${env.PORT}`);
