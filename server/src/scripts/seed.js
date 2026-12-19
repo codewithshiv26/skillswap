@@ -5,6 +5,7 @@ const User = require('../models/User');
 const Skill = require('../models/Skill');
 const Swap = require('../models/Swap');
 const Message = require('../models/Message');
+const Review = require('../models/Review');
 const demoUsers = require('../data/demoUsers');
 const seedCatalog = require('./seedCatalog');
 const { buildNeededSkillEntry, buildOfferedSkillEntry } = require('../utils/skills');
@@ -325,6 +326,45 @@ async function seed() {
     scheduledAt: daysFromNow(-3),
     completedAt: daysFromNow(-2),
   });
+  const rohanAditiSwap = await upsertSwap({
+    requesterEmail: 'rohan.mehta@abes.ac.in',
+    recipientEmail: 'aditi.verma@abes.ac.in',
+    requestedSkillSlug: 'react',
+    offeredSkillSlug: 'cpp',
+    message: 'I want to learn React for my project in exchange for C++ fundamentals.',
+    expectedSessions: 4,
+    sessionDurationMinutes: 60,
+    status: 'completed',
+    acceptedAt: daysFromNow(-12),
+    scheduledAt: daysFromNow(-10),
+    completedAt: daysFromNow(-9),
+  });
+  const devAditiSwap = await upsertSwap({
+    requesterEmail: 'dev.patel@abes.ac.in',
+    recipientEmail: 'aditi.verma@abes.ac.in',
+    requestedSkillSlug: 'react',
+    offeredSkillSlug: 'python',
+    message: 'Let us trade React frontend lessons for Python and notebook basics.',
+    expectedSessions: 3,
+    sessionDurationMinutes: 60,
+    status: 'completed',
+    acceptedAt: daysFromNow(-11),
+    scheduledAt: daysFromNow(-8),
+    completedAt: daysFromNow(-7),
+  });
+  const simranAditiSwap = await upsertSwap({
+    requesterEmail: 'simran.kaur@abes.ac.in',
+    recipientEmail: 'aditi.verma@abes.ac.in',
+    requestedSkillSlug: 'react',
+    offeredSkillSlug: 'html-and-css',
+    message: 'I can help with CSS layouts if you teach me React state and hooks.',
+    expectedSessions: 3,
+    sessionDurationMinutes: 60,
+    status: 'completed',
+    acceptedAt: daysFromNow(-10),
+    scheduledAt: daysFromNow(-7),
+    completedAt: daysFromNow(-6),
+  });
 
   async function upsertSeedMessage({ swap, senderEmail, body, readByBoth = true }) {
     if (!swap) {
@@ -374,12 +414,88 @@ async function seed() {
     body: 'Node APIs made much more sense after your notes. Happy to help again.',
   });
 
+  async function upsertSeedReview({ swap, reviewerEmail, rating, text }) {
+    if (!swap) {
+      return;
+    }
+    const reviewer = seededUsers.get(reviewerEmail);
+    if (!reviewer) {
+      return;
+    }
+    const isRequester = String(swap.requester) === String(reviewer._id);
+    const reviewee = isRequester ? swap.recipient : swap.requester;
+    const skillSlug = isRequester ? swap.requestedSkill.slug : swap.offeredSkill.slug;
+
+    await Review.findOneAndUpdate(
+      { swap: swap._id, reviewer: reviewer._id },
+      {
+        $set: {
+          reviewee,
+          rating,
+          text,
+          skillSlug,
+          editedAt: null,
+        },
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    );
+  }
+
+  await upsertSeedReview({
+    swap: kabirNeelSwap,
+    reviewerEmail: 'kabir.singh@abes.ac.in',
+    rating: 5,
+    text: 'Neel explained AWS hosting clearly and stayed patient through every step.',
+  });
+  await upsertSeedReview({
+    swap: kabirNeelSwap,
+    reviewerEmail: 'neel.bhatt@abes.ac.in',
+    rating: 5,
+    text: 'Kabir turned Node.js APIs into practical examples I could reuse right away.',
+  });
+  await upsertSeedReview({
+    swap: rohanAditiSwap,
+    reviewerEmail: 'rohan.mehta@abes.ac.in',
+    rating: 5,
+    text: 'Aditi made React hooks finally click with small, well-paced examples.',
+  });
+  await upsertSeedReview({
+    swap: rohanAditiSwap,
+    reviewerEmail: 'aditi.verma@abes.ac.in',
+    rating: 5,
+    text: 'Rohan broke C++ pointers and STL basics into simple steps.',
+  });
+  await upsertSeedReview({
+    swap: devAditiSwap,
+    reviewerEmail: 'dev.patel@abes.ac.in',
+    rating: 5,
+    text: 'Aditi reviewed my React components and showed me cleaner state patterns.',
+  });
+  await upsertSeedReview({
+    swap: devAditiSwap,
+    reviewerEmail: 'aditi.verma@abes.ac.in',
+    rating: 5,
+    text: 'Dev explained Python notebooks and ML basics with real datasets.',
+  });
+  await upsertSeedReview({
+    swap: simranAditiSwap,
+    reviewerEmail: 'simran.kaur@abes.ac.in',
+    rating: 4,
+    text: 'Aditi tailored React examples to my HTML/CSS background and answered every doubt.',
+  });
+  await upsertSeedReview({
+    swap: simranAditiSwap,
+    reviewerEmail: 'aditi.verma@abes.ac.in',
+    rating: 5,
+    text: 'Simran shared practical CSS layout tricks that improved my projects immediately.',
+  });
+
   for (const user of seededUsers.values()) {
     await recalculateUserStats(user._id);
   }
 
   console.log(
-    `Seeded ${catalogSkills.length} catalog skills, ${demoUsers.length} demo users, 1 admin, 5 demo swaps, and 6 demo messages.`,
+    `Seeded ${catalogSkills.length} catalog skills, ${demoUsers.length} demo users, 1 admin, 8 demo swaps, 6 demo messages, and 8 demo reviews.`,
   );
   console.log(`Demo login: ${demoUsers[0].email} / ${DEMO_PASSWORD}`);
   console.log(`Admin login: admin@abes.ac.in / ${ADMIN_PASSWORD}`);
