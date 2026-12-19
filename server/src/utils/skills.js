@@ -1,5 +1,6 @@
 const Skill = require('../models/Skill');
 const ApiError = require('./ApiError');
+const { calculateSkillBadge } = require('./trust');
 const { cleanSkillName, normalizeSkillSlug } = require('./skillSlug');
 
 async function resolveSkillInput({ skillId, name }, user) {
@@ -66,20 +67,13 @@ function buildOfferedSkillEntry(skill, input, previousEntry) {
     averageRating: previousStats?.averageRating || 0,
   };
 
-  let badge = 'Self-declared';
-  if (stats.completedSwaps >= 3 && stats.ratingCount > 0 && stats.averageRating >= 4) {
-    badge = 'Community Verified';
-  } else if (proofLinks.length > 0) {
-    badge = 'Proof added';
-  }
-
   return {
     skill: skill._id,
     slug: skill.slug,
     name: skill.name,
     level: input.level,
     proofLinks,
-    badge,
+    badge: calculateSkillBadge(stats, proofLinks),
     unreviewed: !skill.isApproved,
     stats,
   };
