@@ -282,6 +282,39 @@ function toReviewDto(review) {
   };
 }
 
+function toAdminUserDto(user) {
+  return {
+    id: idOf(user),
+    name: user.name,
+    email: user.email,
+    rollNumber: user.rollNumber,
+    role: user.role,
+    branch: user.branch,
+    year: user.year,
+    isDisabled: Boolean(user.isDisabled),
+    disabledReason: user.disabledReason || null,
+    disabledAt: user.disabledAt || null,
+    isDeleted: Boolean(user.isDeleted),
+    trustScore: round2(user.trustScore || 0),
+    createdAt: user.createdAt,
+  };
+}
+
+function toAdminSkillDto(skill) {
+  return {
+    id: idOf(skill),
+    name: skill.name,
+    slug: skill.slug,
+    aliases: skill.aliases || [],
+    category: skill.category || 'Other',
+    status: skill.status,
+    isApproved: Boolean(skill.isApproved),
+    source: skill.source,
+    createdAt: skill.createdAt,
+    createdBy: serializeParticipant(skill.createdBy),
+  };
+}
+
 module.exports = {
   idOf,
   toPrivateUser,
@@ -292,6 +325,8 @@ module.exports = {
   toBlockDto,
   toReportDto,
   toReviewDto,
+  toAdminUserDto,
+  toAdminSkillDto,
   ratingFields,
   serializeOfferedSkills,
   serializeNeededSkills,

@@ -147,6 +147,10 @@ async function deleteMe(req, res) {
 
   await user.save();
   await revokeAllSessions(user._id);
+  const io = req.app.get('io');
+  if (io) {
+    io.in(`user:${user._id}`).disconnectSockets(true);
+  }
   clearAuthCookies(res);
 
   return res.json({ success: true, data: { deleted: true } });

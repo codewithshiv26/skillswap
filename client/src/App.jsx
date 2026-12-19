@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import AdminRoute from './components/routing/AdminRoute';
 import AppShell from './components/layout/AppShell';
 import ProtectedRoute from './components/routing/ProtectedRoute';
 import PublicOnlyRoute from './components/routing/PublicOnlyRoute';
@@ -7,6 +8,7 @@ import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
+import AdminPage from './pages/AdminPage';
 import DashboardPage from './pages/DashboardPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import LoginPage from './pages/LoginPage';
@@ -48,6 +50,9 @@ export default function App() {
                     <Route path="/swaps/:id" element={<SwapDetailPage />} />
                     <Route path="/users/:id" element={<UserProfilePage />} />
                     <Route path="/profile" element={<ProfilePage />} />
+                    <Route element={<AdminRoute />}>
+                      <Route path="/admin" element={<AdminPage />} />
+                    </Route>
                   </Route>
                 </Route>
 

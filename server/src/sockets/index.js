@@ -28,6 +28,7 @@ function initSockets(httpServer) {
 
   io.on('connection', (socket) => {
     const userId = String(socket.user._id);
+    socket.join(`user:${userId}`);
     addPresence(userId, socket.id);
     registerChatHandlers(io, socket);
 
