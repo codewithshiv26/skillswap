@@ -107,7 +107,10 @@ After `npm run seed` in `server`:
 
 - API on Render: `render.yaml` at the repo root (root `server`, build `npm ci`, start `npm start`, health check `/api/v1/health`). Set `MONGODB_URI`, `JWT_ACCESS_SECRET`, `CLIENT_URLS`, `NODE_ENV=production`, and SMTP vars in the Render dashboard.
 - Client on Vercel: root `client` (build `npm run build`, output `dist`, SPA rewrite to `index.html`). Set `VITE_API_URL=<render-url>/api/v1` and `VITE_SOCKET_URL=<render-url>` in the Vercel dashboard.
-- See `docs/architecture.md` and `docs/api.md` for details.
+- Database: create a MongoDB Atlas cluster, create a DB user with least privilege, and allow Render egress (or `0.0.0.0/0` for the demo, with a strong password). Seed demo data from a one-off local run using the Atlas URI.
+- SMTP: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `EMAIL_FROM` in the Render dashboard; without SMTP the OTP/reset link is logged to the server console.
+
+See `docs/architecture.md` and `docs/api.md` for details.
 
 ## Screenshots
 
