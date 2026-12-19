@@ -3,7 +3,15 @@ import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../hooks/useToast';
 import Avatar from '../ui/Avatar';
 import ThemeToggle from '../ui/ThemeToggle';
-import { BoardIcon, LogOutIcon, SparkIcon, SwapIcon, TagIcon, UserIcon } from '../ui/Icons';
+import {
+  BoardIcon,
+  LogOutIcon,
+  ShieldIcon,
+  SparkIcon,
+  SwapIcon,
+  TagIcon,
+  UserIcon,
+} from '../ui/Icons';
 
 const NAV_ITEMS = [
   { to: '/app', label: 'Dashboard', shortLabel: 'Home', icon: BoardIcon, end: true },
@@ -23,6 +31,13 @@ export default function AppShell() {
   const { user, logout } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const navItems =
+    user.role === 'admin'
+      ? [
+          ...NAV_ITEMS,
+          { to: '/admin', label: 'Admin', shortLabel: 'Admin', icon: ShieldIcon, end: false },
+        ]
+      : NAV_ITEMS;
 
   const handleLogout = async () => {
     await logout();
@@ -43,7 +58,7 @@ export default function AppShell() {
               SkillSwap<span className="text-cobalt">.</span>
             </NavLink>
             <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
-              {NAV_ITEMS.map((item) => {
+              {navItems.map((item) => {
                 const Icon = item.icon;
                 return (
                   <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
@@ -88,7 +103,7 @@ export default function AppShell() {
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-3 py-2 backdrop-blur lg:hidden"
       >
         <div className="mx-auto flex max-w-lg items-center gap-1">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
