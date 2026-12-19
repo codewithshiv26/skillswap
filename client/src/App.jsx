@@ -15,6 +15,8 @@ import NotFoundPage from './pages/NotFoundPage';
 import ProfilePage from './pages/ProfilePage';
 import RegisterPage from './pages/RegisterPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
+import SwapDetailPage from './pages/SwapDetailPage';
+import SwapsPage from './pages/SwapsPage';
 import UserProfilePage from './pages/UserProfilePage';
 import VerifyOtpPage from './pages/VerifyOtpPage';
 
@@ -40,6 +42,8 @@ export default function App() {
                   <Route path="/app" element={<DashboardPage />} />
                   <Route path="/marketplace" element={<MarketplacePage />} />
                   <Route path="/matches" element={<MatchesPage />} />
+                  <Route path="/swaps" element={<SwapsPage />} />
+                  <Route path="/swaps/:id" element={<SwapDetailPage />} />
                   <Route path="/users/:id" element={<UserProfilePage />} />
                   <Route path="/profile" element={<ProfilePage />} />
                 </Route>
