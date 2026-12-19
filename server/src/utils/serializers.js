@@ -123,6 +123,7 @@ function toPublicUser(user) {
     ...ratingFields(user),
     completedSwaps: user.completedSwaps || 0,
     trustScore: round2(user.trustScore || 0),
+    createdAt: user.createdAt,
   };
 }
 
