@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Environment files (keep example templates)
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Build output
+dist/
+build/
+coverage/
+.vite/
+.cache/
+
+# Logs
+*.log
+npm-debug.log*
+logs/
+
+# Editor / OS
+.DS_Store
+
+# Uploads (ignored from day one even though avatars are URL/initials only)
+uploads/
