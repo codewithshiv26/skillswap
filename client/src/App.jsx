@@ -4,6 +4,7 @@ import ProtectedRoute from './components/routing/ProtectedRoute';
 import PublicOnlyRoute from './components/routing/PublicOnlyRoute';
 import RootRedirect from './components/routing/RootRedirect';
 import { AuthProvider } from './context/AuthContext';
+import { SocketProvider } from './context/SocketContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import DashboardPage from './pages/DashboardPage';
@@ -26,31 +27,33 @@ export default function App() {
       <ThemeProvider>
         <ToastProvider>
           <AuthProvider>
-            <Routes>
-              <Route path="/" element={<RootRedirect />} />
+            <SocketProvider>
+              <Routes>
+                <Route path="/" element={<RootRedirect />} />
 
-              <Route element={<PublicOnlyRoute />}>
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-                <Route path="/verify-otp" element={<VerifyOtpPage />} />
-                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-                <Route path="/reset-password" element={<ResetPasswordPage />} />
-              </Route>
-
-              <Route element={<ProtectedRoute />}>
-                <Route element={<AppShell />}>
-                  <Route path="/app" element={<DashboardPage />} />
-                  <Route path="/marketplace" element={<MarketplacePage />} />
-                  <Route path="/matches" element={<MatchesPage />} />
-                  <Route path="/swaps" element={<SwapsPage />} />
-                  <Route path="/swaps/:id" element={<SwapDetailPage />} />
-                  <Route path="/users/:id" element={<UserProfilePage />} />
-                  <Route path="/profile" element={<ProfilePage />} />
+                <Route element={<PublicOnlyRoute />}>
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/register" element={<RegisterPage />} />
+                  <Route path="/verify-otp" element={<VerifyOtpPage />} />
+                  <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                  <Route path="/reset-password" element={<ResetPasswordPage />} />
                 </Route>
-              </Route>
 
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
+                <Route element={<ProtectedRoute />}>
+                  <Route element={<AppShell />}>
+                    <Route path="/app" element={<DashboardPage />} />
+                    <Route path="/marketplace" element={<MarketplacePage />} />
+                    <Route path="/matches" element={<MatchesPage />} />
+                    <Route path="/swaps" element={<SwapsPage />} />
+                    <Route path="/swaps/:id" element={<SwapDetailPage />} />
+                    <Route path="/users/:id" element={<UserProfilePage />} />
+                    <Route path="/profile" element={<ProfilePage />} />
+                  </Route>
+                </Route>
+
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </SocketProvider>
           </AuthProvider>
         </ToastProvider>
       </ThemeProvider>

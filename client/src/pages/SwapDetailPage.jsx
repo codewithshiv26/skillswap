@@ -9,6 +9,7 @@ import {
   reportNoShow,
   scheduleSwap,
 } from '../api/swaps';
+import ChatPanel from '../components/chat/ChatPanel';
 import SwapStatusBadge from '../components/swaps/SwapStatusBadge';
 import SwapTimeline from '../components/swaps/SwapTimeline';
 import Avatar from '../components/ui/Avatar';
@@ -494,6 +495,8 @@ export default function SwapDetailPage() {
         </div>
 
         <aside className="space-y-6">
+          <ChatPanel swap={swap} />
+
           <section className="ss-card p-5">
             <h2 className="font-display text-xl font-semibold">People</h2>
             <ul className="mt-4 space-y-4">
