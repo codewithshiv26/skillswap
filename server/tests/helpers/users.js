@@ -52,7 +52,7 @@ async function createVerifiedUser(app, overrides = {}) {
     user = neededRes.body.data.user;
   }
 
-  return { agent, user, payload: base };
+  return { agent, user, payload: base, loginResponse: response };
 }
 
 module.exports = { createVerifiedUser };

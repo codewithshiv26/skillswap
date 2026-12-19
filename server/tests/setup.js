@@ -13,6 +13,9 @@ const User = require('../src/models/User');
 const Skill = require('../src/models/Skill');
 const RefreshToken = require('../src/models/RefreshToken');
 const Swap = require('../src/models/Swap');
+const Message = require('../src/models/Message');
+const Block = require('../src/models/Block');
+const Report = require('../src/models/Report');
 
 let mongoServer;
 
@@ -24,6 +27,9 @@ beforeAll(async () => {
     Skill.syncIndexes(),
     RefreshToken.syncIndexes(),
     Swap.syncIndexes(),
+    Message.syncIndexes(),
+    Block.syncIndexes(),
+    Report.syncIndexes(),
   ]);
 });
 
@@ -33,6 +39,9 @@ beforeEach(async () => {
     Skill.deleteMany({}),
     RefreshToken.deleteMany({}),
     Swap.deleteMany({}),
+    Message.deleteMany({}),
+    Block.deleteMany({}),
+    Report.deleteMany({}),
   ]);
 });
 
