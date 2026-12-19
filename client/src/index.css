@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --ss-canvas: 243 246 250;
+    --ss-surface: 255 255 255;
+    --ss-ink: 22 33 58;
+    --ss-muted: 91 103 128;
+    --ss-line: 209 217 232;
+    --ss-cobalt: 45 91 255;
+    --ss-riso: 255 92 138;
+    --ss-highlighter: 255 209 102;
+    --ss-teal: 14 143 126;
+    --ss-danger: 214 69 80;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --ss-canvas: 12 19 34;
+    --ss-surface: 20 30 51;
+    --ss-ink: 232 237 247;
+    --ss-muted: 154 168 194;
+    --ss-line: 45 61 91;
+    --ss-cobalt: 124 155 255;
+    --ss-riso: 255 127 163;
+    --ss-highlighter: 242 193 78;
+    --ss-teal: 63 199 179;
+    --ss-danger: 255 122 132;
+  }
+
+  html {
+    @apply antialiased;
+  }
+
+  body {
+    @apply m-0 min-h-screen bg-canvas font-sans text-ink;
+  }
+
+  ::selection {
+    background-color: rgb(var(--ss-highlighter));
+    color: rgb(22 33 58);
+  }
+}
