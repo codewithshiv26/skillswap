@@ -1,12 +1,17 @@
+const http = require('node:http');
 const env = require('./config/env');
 const { connectDB, disconnectDB } = require('./config/db');
 const { startAutoResolveJob } = require('./utils/autoResolve');
+const { initSockets } = require('./sockets');
 const app = require('./app');
 
 async function start() {
   await connectDB();
 
-  const server = app.listen(env.PORT, () => {
+  const httpServer = http.createServer(app);
+  const io = initSockets(httpServer);
+
+  httpServer.listen(env.PORT, () => {
     console.log(`SkillSwap API listening on port ${env.PORT}`);
   });
   const stopAutoResolve = startAutoResolveJob();
@@ -14,7 +19,8 @@ async function start() {
   const shutdown = (signal) => {
     console.log(`${signal} received; shutting down`);
     stopAutoResolve();
-    server.close(async () => {
+    io.close();
+    httpServer.close(async () => {
       await disconnectDB();
       process.exit(0);
     });
