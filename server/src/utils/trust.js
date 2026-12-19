@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const Swap = require('../models/Swap');
+const Review = require('../models/Review');
 
 function round2(value) {
   return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
@@ -78,7 +79,7 @@ async function recalculateUserStats(userId) {
   }
 
   const id = user._id;
-  const [completedSwaps, noShowCount, taughtRows] = await Promise.all([
+  const [completedSwaps, noShowCount, taughtRows, reviews] = await Promise.all([
     Swap.countDocuments({
       status: 'completed',
       $or: [{ requester: id }, { recipient: id }],
@@ -100,19 +101,26 @@ async function recalculateUserStats(userId) {
       },
       { $group: { _id: '$taughtSlug', count: { $sum: 1 } } },
     ]),
+    Review.find({ reviewee: id }).select('rating skillSlug').lean(),
   ]);
 
   const taughtBySlug = new Map(taughtRows.map((row) => [row._id, row.count]));
   user.completedSwaps = completedSwaps;
   user.noShowCount = noShowCount;
+  user.reviewCount = reviews.length;
+  user.averageRating =
+    reviews.length > 0
+      ? round2(reviews.reduce((total, review) => total + review.rating, 0) / reviews.length)
+      : 0;
 
   for (const entry of user.skillsOffered) {
-    const previous = entry.stats || {};
+    const skillReviews = reviews.filter((review) => review.skillSlug === entry.slug);
+    const skillRatingSum = skillReviews.reduce((total, review) => total + review.rating, 0);
     entry.stats = {
       completedSwaps: taughtBySlug.get(entry.slug) || 0,
-      ratingCount: previous.ratingCount || 0,
-      ratingSum: previous.ratingSum || 0,
-      averageRating: previous.averageRating || 0,
+      ratingCount: skillReviews.length,
+      ratingSum: skillRatingSum,
+      averageRating: skillReviews.length > 0 ? round2(skillRatingSum / skillReviews.length) : 0,
     };
     entry.badge = calculateSkillBadge(entry.stats, entry.proofLinks || []);
   }
